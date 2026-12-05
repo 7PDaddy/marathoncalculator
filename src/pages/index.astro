@@ -64,6 +64,19 @@ const meta = {
   .allposts a{font-family:"Barlow Semi Condensed",sans-serif; font-weight:700; letter-spacing:.3px; text-transform:uppercase; font-size:15px; color:var(--blue); text-decoration:none}
   .allposts a:hover{text-decoration:underline}
 
+
+  /* SEASONAL: holiday card with Santa hat. Delete this block, the .holiday
+     markup in the blog section, and the hat SVG after the holidays. */
+  .holiday{position:relative; display:block; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:22px 20px 18px 64px; margin:16px 0 4px; text-decoration:none; color:inherit}
+  .holiday h3{margin:0 0 4px; font-size:19px; color:var(--ink)}
+  .holiday p{margin:0; color:var(--muted); font-size:15px}
+  .holiday:hover h3{color:var(--blue)}
+  .holiday .hat{position:absolute; left:10px; top:-14px; width:48px; height:48px; transform:rotate(-14deg); pointer-events:none}
+  @media (hover:hover){
+    .holiday{transition:transform .18s ease-out, box-shadow .18s ease-out}
+    .holiday:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(18,26,34,.08)}
+  }
+
   .features{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:40px}
   .feature{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:18px}
   .feature h3{font-family:"Barlow Semi Condensed",sans-serif; font-weight:800; font-size:18px; margin:0 0 6px; letter-spacing:.3px}
@@ -165,6 +178,16 @@ const meta = {
   <!-- ====== Blog ====== -->
   <section class="posts" id="blog">
     <h2>From the blog</h2>
+    <!-- SEASONAL: holiday card, remove after the holidays -->
+    <a class="holiday" href="/journal/rain-no-pool-and-a-slow-run/">
+      <svg class="hat" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path d="M8 34 C8 16 22 6 38 10 C30 14 28 24 32 34 Z" fill="#C62828"/>
+        <rect x="5" y="31" width="32" height="8" rx="4" fill="#fff" stroke="#E2E5DD"/>
+        <circle cx="39" cy="10" r="5" fill="#fff" stroke="#E2E5DD"/>
+      </svg>
+      <h3>Holidays and Marathon Training</h3>
+      <p>December is full of distractions, and changing habits is harder than usual. Here is how it is going for me.</p>
+    </a>
     {posts.slice(0, 5).map((p) => (
       <article>
         <h3><a href={p.url}>{p.title}</a></h3>
