@@ -1,6 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import { entries } from '../../data/journal';
+import { log } from '../../data/log';
 const meta = {
   title: 'Marathon Journal - MarathonCalculator',
   description: 'A running journal: training for the Las Vegas Marathon, with the calculator for the pace and AI for the second opinion. Honest notes, including what went wrong.',
@@ -24,6 +25,16 @@ const meta = {
     find the pace I want, then work through whether that pace is realistic with
     an AI assistant. Entries include what I tried, what it told me, and what it
     got wrong.</p>
+
+    <h2 id="log">Training log</h2>
+    {log.map((l) => (
+      <section class="log-entry">
+        <div class="when"><time datetime={l.iso}>{l.date}</time>{l.label && ` · ${l.label}`}</div>
+        {l.text.map((p) => <p>{p}</p>)}
+      </section>
+    ))}
+
+    <h2>Journal entries</h2>
     <ul class="entry-list">
       {entries.map((e) => (
         <li>
@@ -37,3 +48,9 @@ const meta = {
 
   <a class="backlink" href="/">&larr; Back to the calculator</a>
 </Page>
+
+<style>
+  .log-entry{padding:12px 0 4px; border-bottom:1px solid var(--line)}
+  .log-entry .when{color:var(--muted); font-size:14px; font-weight:600; margin-bottom:6px}
+  .log-entry p{margin:0 0 10px}
+</style>
