@@ -1,0 +1,11 @@
+// Training log: quick dated updates, newest first. Shown on /journal/ with no
+// page of their own. Longer write-ups still go in journal.ts as full pages.
+// Each string in text is one paragraph (plain text, no HTML).
+export interface LogEntry { date: string; iso: string; label?: string; text: string[]; }
+
+export const log: LogEntry[] = [
+  { date: 'December 7, 2026', iso: '2026-12-07', label: '6 miles', text: [
+    'I got off fast, but by mile 1 I was at a 9:15. I was feeling slow and defeated, and mentally I gave up. I started thinking the best I can do for the marathon is 9:45 to 10:00 per mile. That would be a 4:15:38 to 4:22:11 marathon.',
+    'By the end I was feeling better, and I finished at my goal of sub 9:00 with an 8:59 average for the 6 miles. It made me feel a little more confident, but I still need some wins.',
+  ] },
+];
