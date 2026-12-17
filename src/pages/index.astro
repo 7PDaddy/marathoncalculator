@@ -65,17 +65,15 @@ const meta = {
   .allposts a:hover{text-decoration:underline}
 
 
-  /* SEASONAL: holiday card with Santa hat. Delete this block, the .holiday
-     markup in the blog section, and the hat SVG after the holidays. */
-  .holiday{position:relative; display:block; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:22px 20px 18px 64px; margin:16px 0 4px; text-decoration:none; color:inherit}
-  .holiday h3{margin:0 0 4px; font-size:19px; color:var(--ink)}
-  .holiday p{margin:0; color:var(--muted); font-size:15px}
-  .holiday:hover h3{color:var(--blue)}
-  .holiday .hat{position:absolute; left:10px; top:-14px; width:48px; height:48px; transform:rotate(-14deg); pointer-events:none}
-  @media (hover:hover){
-    .holiday{transition:transform .18s ease-out, box-shadow .18s ease-out}
-    .holiday:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(18,26,34,.08)}
-  }
+  /* NEW YEAR: 2027 goal card under the hero. Refresh or remove early in 2027. */
+  .newyear{position:relative; background:#fff; border:2px solid var(--blue); border-radius:14px; padding:20px 20px 18px; margin:0 0 24px; text-align:center}
+  .newyear h2{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif; font-weight:800; text-transform:uppercase; font-size:clamp(22px,5.5vw,30px); line-height:1.1; margin:0 0 8px; padding:0 34px}
+  .newyear h2 span{color:var(--blue)}
+  .newyear p{margin:0 auto 14px; max-width:520px; color:var(--muted); font-size:15.5px}
+  .newyear .actions{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 18px}
+  .newyear .go{background:var(--blue); color:#fff; font-weight:700; text-decoration:none; border-radius:8px; padding:10px 16px}
+  .newyear .more{color:var(--blue); font-weight:600}
+  .newyear .horn{position:absolute; top:-18px; right:-6px; width:66px; height:66px; pointer-events:none}
 
   .features{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:40px}
   .feature{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:18px}
@@ -137,6 +135,27 @@ const meta = {
     <p class="spark" id="spark" title="Tap for another">The last 10K is where you meet yourself.</p>
   </div>
 
+  <!-- NEW YEAR: 2027 goal card -->
+  <section class="newyear" aria-labelledby="newyear-title">
+    <svg class="horn" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M8 56 L30 24 L42 36 Z" fill="#2447C7"/>
+      <path d="M17 43 L24 33 L33 42 L23 48 Z" fill="#FFD23F"/>
+      <ellipse cx="36" cy="30" rx="9" ry="4" transform="rotate(45 36 30)" fill="#121A22"/>
+      <path d="M38 24 C40 16 46 20 50 10" fill="none" stroke="#C62828" stroke-width="3" stroke-linecap="round"/>
+      <path d="M43 30 C50 28 50 34 58 30" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="28" cy="12" r="3" fill="#FFD23F"/>
+      <circle cx="56" cy="44" r="3" fill="#2447C7"/>
+      <circle cx="54" cy="19" r="2.5" fill="#121A22"/>
+    </svg>
+    <h2 id="newyear-title">What is your <span>2027</span> marathon goal?</h2>
+    <p>The holidays are still here, and they are tough. Let's get some miles in
+    while it is hard, because now we're focused on 2027.</p>
+    <div class="actions">
+      <a class="go" href="#calculator">Plan your goal pace</a>
+      <a class="more" href="/journal/#log">See my latest training</a>
+    </div>
+  </section>
+
   <a id="calculator"></a>
   <!-- The calculator is a separate file (calculator.html).
        Edit this page all you like, the tool stays untouched. -->
@@ -178,16 +197,6 @@ const meta = {
   <!-- ====== Blog ====== -->
   <section class="posts" id="blog">
     <h2>From the blog</h2>
-    <!-- SEASONAL: holiday card, remove after the holidays -->
-    <a class="holiday" href="/journal/#log">
-      <svg class="hat" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-        <path d="M8 34 C8 16 22 6 38 10 C30 14 28 24 32 34 Z" fill="#C62828"/>
-        <rect x="5" y="31" width="32" height="8" rx="4" fill="#fff" stroke="#E2E5DD"/>
-        <circle cx="39" cy="10" r="5" fill="#fff" stroke="#E2E5DD"/>
-      </svg>
-      <h3>Holidays and Marathon Training</h3>
-      <p>December is full of distractions, and changing habits is harder than usual. Here is how it is going for me.</p>
-    </a>
     {posts.slice(0, 5).map((p) => (
       <article>
         <h3><a href={p.url}>{p.title}</a></h3>
