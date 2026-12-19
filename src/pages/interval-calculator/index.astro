@@ -2,14 +2,14 @@
 import Page from '../../layouts/Page.astro';
 const meta = {
   title: 'Interval Pace & 400m Repeat Calculator - MarathonCalculator',
-  description: 'Free interval pace calculator. Enter a pace or a 5K time, get your time for every 200, 400, 800, 1K or mile repeat, and build a track workout with totals.',
+  description: 'Free track interval calculator. Set your effort, like 90% hard and 50% easy, get a target time for every 50m to 1 mile repeat, and build your own workout.',
   path: '/interval-calculator/',
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Interval Pace Calculator',
     url: 'https://marathoncalculator.com/interval-calculator/',
-    description: 'Free interval pace calculator. Enter a pace or a 5K time, get your time for every 200, 400, 800, 1K or mile repeat, and build a track workout with totals.',
+    description: 'Free track interval calculator. Set your effort, like 90% hard and 50% easy, get a target time for every 50m to 1 mile repeat, and build your own workout.',
     applicationCategory: 'SportsApplication',
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -19,28 +19,56 @@ const meta = {
 ---
 <Page {...meta}>
   <h1>Interval Pace Calculator</h1>
-  <div class="postmeta">Repeat times for the track, plus a workout builder</div>
+  <div class="postmeta">Target times for track intervals, plus a workout builder</div>
 
   <article>
-    <p>Enter the pace you want to run your repeats at, or a recent 5K time.
-    You get your time for every 200, 400, 800, 1K and mile. Then build a
-    workout and see the total.</p>
+    <p>Interval training on the track is simple: run hard for a set distance,
+    go easy to recover, and repeat. The hard part is knowing how fast "hard"
+    should be. This page gives you a target time for every repeat, so you
+    are not guessing.</p>
 
-    <h2>1. Your pace</h2>
+    <div class="ic-how">
+      <b>How it works</b>
+      <ol>
+        <li><b>Tell it your best right now.</b> A recent all out time for a
+        distance, like your fastest mile.</li>
+        <li><b>Pick your effort.</b> Hard repeats at 90% of that speed, easy
+        recovery at 50%. Change them if you want.</li>
+        <li><b>Build your workout.</b> Start from a ready made combo or add
+        your own sets. You get a target time for each repeat and the total.</li>
+        <li><b>Take it to the track.</b> One lap of a standard track is 400m,
+        and 200m is half a lap. Print it or keep it on your phone.</li>
+      </ol>
+    </div>
+
+    <h2>1. Your best right now</h2>
     <div class="ic-box">
       <div class="ic-row">
-        <label class="ic-radio"><input type="radio" name="icMode" value="pace" checked> I know my pace</label>
-        <label class="ic-radio"><input type="radio" name="icMode" value="5k"> I know a 5K time</label>
+        <label class="ic-radio"><input type="radio" name="icMode" value="effort" checked> Use my best time and effort %</label>
+        <label class="ic-radio"><input type="radio" name="icMode" value="pace"> I'll set my own pace</label>
       </div>
-      <div class="ic-row">
-        <label class="ic-field" id="icPaceWrap">
-          <span>Target pace (per <b class="icUnitName">mile</b>)</span>
+      <div class="ic-row" id="icEffortWrap">
+        <label class="ic-field">
+          <span>Distance</span>
+          <select id="icBestDist">
+            <option value="400">400m</option>
+            <option value="800">800m</option>
+            <option value="1609.344" selected>1 mile</option>
+            <option value="5000">5K</option>
+          </select>
+        </label>
+        <label class="ic-field">
+          <span>Your all out time</span>
+          <input id="icBest" type="text" inputmode="numeric" value="8:00" placeholder="m:ss" autocomplete="off">
+        </label>
+      </div>
+      <div class="ic-row" id="icPaceWrap" hidden>
+        <label class="ic-field">
+          <span>Repeat pace (per <b class="icUnitName">mile</b>)</span>
           <input id="icPace" type="text" inputmode="numeric" value="8:00" placeholder="m:ss" autocomplete="off">
         </label>
-        <label class="ic-field" id="ic5kWrap" hidden>
-          <span>5K time</span>
-          <input id="ic5k" type="text" inputmode="numeric" value="25:00" placeholder="m:ss or h:mm:ss" autocomplete="off">
-        </label>
+      </div>
+      <div class="ic-row">
         <div class="ic-field">
           <span>Units</span>
           <div class="ic-toggle" role="group" aria-label="Units">
@@ -50,27 +78,59 @@ const meta = {
         </div>
       </div>
       <p class="ic-msg" id="icMsg" role="alert"></p>
-      <p class="ic-pace" id="icPaceOut"></p>
     </div>
 
-    <h2>Time for one repeat</h2>
+    <div id="icEffortSec">
+      <h2>2. Your effort</h2>
+      <p>Effort is a percent of the speed from your best time above. 100% is
+      all out. Pick a style, or type your own numbers.</p>
+      <div class="ic-presets" id="icStyles">
+        <button type="button" class="on" data-hard="90" data-easy="50">Track repeats: 90% hard, 50% easy</button>
+        <button type="button" data-hard="70" data-easy="40">Japanese 3-3 walking: 70% fast, 40% slow</button>
+      </div>
+      <div class="ic-box">
+        <div class="ic-row">
+          <label class="ic-field"><span>Hard %</span><input id="icHard" type="number" min="1" max="100" inputmode="numeric" value="90"></label>
+          <label class="ic-field"><span>Easy %</span><input id="icEasy" type="number" min="1" max="100" inputmode="numeric" value="50"></label>
+        </div>
+        <p class="ic-pace" id="icPaceOut"></p>
+      </div>
+      <p class="ic-note" id="icJapanNote" hidden>The Japanese method is a timed
+      walk, not track repeats: 3 minutes fast, then 3 minutes slow, at least
+      five times. It comes from research by Hiroshi Nose's group in Japan
+      (<a href="https://pubmed.ncbi.nlm.nih.gov/17605959/">study</a>). A timed
+      version for running or walking anywhere, with a watch, is coming later.</p>
+    </div>
+
+    <h2>Target time for one repeat</h2>
     <div class="ic-grid" id="icTable" aria-live="polite"></div>
 
-    <h2>2. Your workout</h2>
-    <p>Each row is a set. Leave the pace blank to use your pace above, or
-    type a different pace for that set.</p>
-    <div class="ic-presets">
-      <button type="button" data-preset="a">4 x 400</button>
-      <button type="button" data-preset="b">4 x 400, then 4 x 200</button>
-      <button type="button" data-preset="clear">Clear</button>
+    <h2><span id="icStepNum">3</span>. Build your workout</h2>
+    <p>Start with a combo, then change anything. Each row is a set: how many
+    repeats, how far, and how long you recover between them.</p>
+    <div class="ic-presets" id="icCombos">
+      <button type="button" data-combo="400-200">4 x 400, then 4 x 200</button>
+      <button type="button" data-combo="800">4 x 800</button>
+      <button type="button" data-combo="800-400-200">4 x 800, 4 x 400, 4 x 200</button>
+      <button type="button" data-combo="100-50">Short and fast: 4 x 100, then 4 x 50</button>
+      <button type="button" data-combo="clear">Start empty</button>
+    </div>
+    <div class="ic-add-row">
+      <span>Add a set of 4:</span>
+      <button type="button" data-add="50">50m</button>
+      <button type="button" data-add="100">100m</button>
+      <button type="button" data-add="200">200m</button>
+      <button type="button" data-add="400">400m</button>
+      <button type="button" data-add="800">800m</button>
+      <button type="button" data-add="1609.344">1 mile</button>
     </div>
     <div id="icSets"></div>
-    <button type="button" class="ic-add" id="icAdd">+ Add a set</button>
 
     <div class="ic-total" id="icTotal" aria-live="polite"></div>
-    <p class="ic-note">Rest is counted after every repeat except the last one.
-    Warmup and cooldown are not included. The rest times shown are
-    just examples, so set your own.</p>
+    <p class="ic-note">Recovery is counted after every repeat except the last
+    one. Warmup and cooldown are not included. The 90 second recovery is just
+    a starting point, so set your own. Leave a set's pace blank to use your
+    target, or type a pace for that set.</p>
     <button type="button" class="ic-print" id="icPrint">Print this workout</button>
 
     <h2>New to running?</h2>
@@ -90,26 +150,32 @@ const meta = {
 </Page>
 
 <style is:global>
+  .ic-how{background:var(--blue-soft); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 18px; margin:8px 0 6px}
+  .ic-how ol{margin:8px 0 0; padding-left:22px}
+  .ic-how li{margin:6px 0}
   .ic-box{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:16px 18px; margin:0 0 8px}
   .ic-row{display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-end; margin-bottom:10px}
+  .ic-row[hidden], .ic-note[hidden]{display:none}
   .ic-radio{font-weight:600; cursor:pointer}
   .ic-field{display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--muted)}
-  .ic-field[hidden]{display:none}
-  .ic-field input, .ic-set input, .ic-set select{font:inherit; font-size:16px; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); min-width:0}
-  .ic-field input{width:150px}
-  .ic-field input:focus, .ic-set input:focus, .ic-set select:focus{outline:2px solid var(--blue); outline-offset:1px}
+  .ic-field input, .ic-field select, .ic-set input, .ic-set select{font:inherit; font-size:16px; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); min-width:0}
+  .ic-field input, .ic-field select{width:150px}
+  .ic-field input:focus, .ic-field select:focus, .ic-set input:focus, .ic-set select:focus{outline:2px solid var(--blue); outline-offset:1px}
   .ic-toggle{display:inline-flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden}
   .ic-toggle button{font:inherit; font-weight:700; padding:8px 16px; border:0; background:#fff; color:var(--ink); cursor:pointer}
   .ic-toggle button.on{background:var(--blue); color:#fff}
-  .ic-msg{color:#B3261E; font-size:14.5px; margin:0 0 6px; min-height:0}
+  .ic-msg{color:#B3261E; font-size:14.5px; margin:0 0 6px}
   .ic-pace{margin:0; font-weight:600}
-  .ic-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px}
+  .ic-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px}
   .ic-cell{background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; text-align:center}
   .ic-cell .d{font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:600}
   .ic-cell .t{font-family:var(--disp); font-weight:800; font-size:24px; line-height:1.2}
   .ic-presets{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
-  .ic-presets button, .ic-add, .ic-print, .ic-set .rm{font:inherit; font-weight:600; font-size:15px; padding:8px 14px; border:1.5px solid var(--blue); border-radius:8px; background:#fff; color:var(--blue); cursor:pointer}
-  .ic-presets button:hover, .ic-add:hover, .ic-print:hover{background:var(--blue-soft)}
+  .ic-presets button, .ic-add-row button, .ic-print, .ic-set .rm{font:inherit; font-weight:600; font-size:15px; padding:8px 14px; border:1.5px solid var(--blue); border-radius:8px; background:#fff; color:var(--blue); cursor:pointer; text-align:left}
+  .ic-presets button:hover, .ic-add-row button:hover, .ic-print:hover{background:var(--blue-soft)}
+  .ic-presets button.on{background:var(--blue); color:#fff}
+  .ic-add-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; font-size:14.5px; color:var(--muted)}
+  .ic-add-row button{font-size:14px; padding:5px 11px}
   .ic-set{background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px}
   .ic-set .fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px}
   .ic-set label{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted)}
@@ -121,7 +187,7 @@ const meta = {
   .ic-note{color:var(--muted); font-size:14.5px}
   .ic-print{margin:6px 0 0}
   @media print{
-    header, footer, .cta-box, .backlink, .ic-presets, .ic-add, .ic-print, .ic-set .rm, .ic-box .ic-toggle{display:none !important}
+    header, footer, .cta-box, .backlink, .ic-presets, .ic-add-row, .ic-print, .ic-set .rm, .ic-toggle, .ic-how{display:none !important}
     body{background:#fff}
   }
 </style>
@@ -129,15 +195,25 @@ const meta = {
 <script>
   const MILE = 1609.344;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const val = (id: string) => ($(id) as HTMLInputElement).value;
   let unit: 'mi' | 'km' = 'mi';
-  let mode: 'pace' | '5k' = 'pace';
+  let mode: 'effort' | 'pace' = 'effort';
   type SetRow = { reps: number; dist: number; rest: number; pace: string };
-  let sets: SetRow[] = [{ reps: 4, dist: 400, rest: 90, pace: '' }];
-  const DISTS: [number, string][] = [[200, '200m'], [400, '400m'], [800, '800m'], [1000, '1K'], [MILE, '1 mile']];
+  const REST = 90;
+  const mk = (dist: number): SetRow => ({ reps: 4, dist, rest: REST, pace: '' });
+  const COMBOS: Record<string, number[]> = {
+    '400-200': [400, 200],
+    '800': [800],
+    '800-400-200': [800, 400, 200],
+    '100-50': [100, 50],
+    clear: [],
+  };
+  let sets: SetRow[] = COMBOS['400-200'].map(mk);
+  const DISTS: [number, string][] = [[50, '50m'], [100, '100m'], [200, '200m'], [400, '400m'], [800, '800m'], [1200, '1200m'], [MILE, '1 mile']];
 
   function parse(s: string): number | null {
     const parts = s.trim().split(':');
-    if (parts.length < 1 || parts.length > 3 || parts.some((p) => p.trim() === '' || isNaN(Number(p)) || Number(p) < 0)) return null;
+    if (parts.length > 3 || parts.some((p) => p.trim() === '' || isNaN(Number(p)) || Number(p) < 0)) return null;
     return parts.map(Number).reduce((acc, n) => acc * 60 + n, 0);
   }
   function tenths(sec: number): string {
@@ -154,39 +230,44 @@ const meta = {
     return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
   }
   const unitM = () => (unit === 'mi' ? MILE : 1000);
+  const unitName = () => (unit === 'mi' ? 'mile' : 'km');
+  const pct = (id: string) => { const n = Number(val(id)); return n >= 1 && n <= 100 ? n / 100 : null; };
 
-  // Base pace in seconds per unit (mile or km), or null if input is not valid.
-  function basePace(): number | null {
+  // Returns hard (repeat) pace and easy (recovery) pace in seconds per unit.
+  function paces(): { hard: number; easy: number | null } | null {
     $('icMsg').textContent = '';
     if (mode === 'pace') {
-      const p = parse((($('icPace')) as HTMLInputElement).value);
+      const p = parse(val('icPace'));
       if (p === null || p <= 0) { $('icMsg').textContent = 'Enter a pace like 8:00.'; return null; }
-      return p;
+      return { hard: p, easy: null };
     }
-    const t = parse((($('ic5k')) as HTMLInputElement).value);
-    if (t === null || t <= 0) { $('icMsg').textContent = 'Enter a 5K time like 25:00.'; return null; }
-    return t / (5000 / unitM());
+    const t = parse(val('icBest'));
+    if (t === null || t <= 0) { $('icMsg').textContent = 'Enter your time like 8:00.'; return null; }
+    const hard = pct('icHard'), easy = pct('icEasy');
+    if (hard === null || easy === null) { $('icMsg').textContent = 'Effort must be from 1 to 100.'; return null; }
+    const best = t / (Number(val('icBestDist')) / unitM()); // seconds per unit at 100%
+    return { hard: best / hard, easy: best / easy };
   }
   const repTime = (pace: number, dist: number) => pace * (dist / unitM());
 
   function render() {
-    document.querySelectorAll('.icUnitName').forEach((e) => (e.textContent = unit === 'mi' ? 'mile' : 'km'));
-    const pace = basePace();
+    document.querySelectorAll('.icUnitName').forEach((e) => (e.textContent = unitName()));
+    const p = paces();
     const out = $('icTable');
     const paceOut = $('icPaceOut');
-    if (pace === null) { out.innerHTML = ''; paceOut.textContent = ''; $('icTotal').innerHTML = ''; renderSets(null); return; }
-    paceOut.textContent = `Pace: ${whole(pace)} per ${unit === 'mi' ? 'mile' : 'km'}`;
-    out.innerHTML = DISTS.map(([d, label]) => `<div class="ic-cell"><div class="d">${label}</div><div class="t">${tenths(repTime(pace, d))}</div></div>`).join('');
-    renderSets(pace);
+    if (p === null) { out.innerHTML = ''; paceOut.textContent = ''; $('icTotal').innerHTML = ''; renderSets(null); return; }
+    paceOut.textContent = p.easy === null ? '' : `Hard: ${whole(p.hard)} per ${unitName()}. Easy: ${whole(p.easy)} per ${unitName()}.`;
+    out.innerHTML = DISTS.map(([d, label]) => `<div class="ic-cell"><div class="d">${label}</div><div class="t">${tenths(repTime(p.hard, d))}</div></div>`).join('');
+    renderSets(p);
   }
 
   function setsHtml(): string {
     return sets.map((s, i) => `
       <div class="ic-set" data-i="${i}">
         <div class="fields">
-          <label>Reps<input type="number" min="1" max="50" inputmode="numeric" data-f="reps" value="${s.reps}"></label>
+          <label>Repeats<input type="number" min="1" max="50" inputmode="numeric" data-f="reps" value="${s.reps}"></label>
           <label>Distance<select data-f="dist">${DISTS.map(([d, l]) => `<option value="${d}"${d === s.dist ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-          <label>Rest (sec)<input type="number" min="0" max="900" inputmode="numeric" data-f="rest" value="${s.rest}"></label>
+          <label>Recovery (sec)<input type="number" min="0" max="900" inputmode="numeric" data-f="rest" value="${s.rest}"></label>
           <label>Pace (optional)<input type="text" inputmode="numeric" data-f="pace" placeholder="m:ss" value="${s.pace}"></label>
         </div>
         <div class="out" data-out></div>
@@ -194,39 +275,58 @@ const meta = {
       </div>`).join('');
   }
 
-  function renderSets(pace: number | null) {
+  function renderSets(p: { hard: number; easy: number | null } | null) {
     const box = $('icSets');
     if (box.children.length !== sets.length) box.innerHTML = setsHtml();
     let dist = 0, work = 0, rest = 0, n = 0, bad = false;
     sets.forEach((s, i) => {
       const el = box.children[i] as HTMLElement;
       const outEl = el.querySelector('[data-out]') as HTMLElement;
-      let p = pace;
+      let hard = p ? p.hard : null;
       if (s.pace.trim() !== '') {
         const v = parse(s.pace);
         if (v === null || v <= 0) { outEl.textContent = 'Pace for this set is not valid. Use m:ss.'; bad = true; return; }
-        p = v;
+        hard = v;
       }
-      if (p === null || !(s.reps >= 1)) { outEl.textContent = ''; return; }
-      const each = repTime(p, s.dist);
-      outEl.innerHTML = `Each repeat: <b>${tenths(each)}</b> &middot; Set work time: ${whole(each * s.reps)}`;
+      if (hard === null || !(s.reps >= 1)) { outEl.textContent = ''; return; }
+      const each = repTime(hard, s.dist);
+      const easy = p && p.easy !== null ? ` &middot; Recover easy at ${whole(p.easy)} per ${unitName()}` : '';
+      outEl.innerHTML = `Each repeat: <b>${tenths(each)}</b> &middot; Set work time: ${whole(each * s.reps)}${easy}`;
       dist += s.reps * s.dist; work += each * s.reps; n += s.reps;
       rest += s.rest * s.reps;
     });
     const total = $('icTotal');
-    if (pace === null || bad || n === 0) { total.innerHTML = ''; return; }
-    rest -= sets.length ? (sets[sets.length - 1].rest || 0) : 0; // no rest after the very last repeat
-    total.innerHTML = `<b>${n} repeats</b>, ${(dist / unitM()).toFixed(2)} ${unit === 'mi' ? 'miles' : 'km'} of fast running.<br>Work time ${whole(work)} + rest ${whole(rest)} = <b>${whole(work + rest)}</b> total.`;
+    if (p === null || bad || n === 0) { total.innerHTML = n === 0 && p ? 'Pick a combo or add a set to see your workout.' : ''; return; }
+    rest -= sets.length ? (sets[sets.length - 1].rest || 0) : 0; // no recovery after the very last repeat
+    total.innerHTML = `<b>${n} repeats</b>, ${(dist / unitM()).toFixed(2)} ${unit === 'mi' ? 'miles' : 'km'} of hard running.<br>Work time ${whole(work)} + recovery ${whole(rest)} = <b>${whole(work + rest)}</b> total.`;
   }
+
+  const redraw = () => { $('icSets').innerHTML = ''; render(); };
 
   // Events
   document.querySelectorAll('input[name="icMode"]').forEach((r) => r.addEventListener('change', (e) => {
-    mode = (e.target as HTMLInputElement).value as 'pace' | '5k';
-    ($('icPaceWrap') as HTMLElement).hidden = mode !== 'pace';
-    ($('ic5kWrap') as HTMLElement).hidden = mode !== '5k';
+    mode = (e.target as HTMLInputElement).value as 'effort' | 'pace';
+    $('icEffortWrap').hidden = mode !== 'effort';
+    $('icPaceWrap').hidden = mode !== 'pace';
+    $('icEffortSec').hidden = mode !== 'effort';
+    $('icStepNum').textContent = mode === 'effort' ? '3' : '2';
     render();
   }));
-  ['icPace', 'ic5k'].forEach((id) => $(id).addEventListener('input', render));
+  ['icBest', 'icPace', 'icBestDist'].forEach((id) => $(id).addEventListener('input', render));
+  ['icHard', 'icEasy'].forEach((id) => $(id).addEventListener('input', () => {
+    document.querySelectorAll('#icStyles button').forEach((b) => {
+      const d = (b as HTMLElement).dataset;
+      b.classList.toggle('on', d.hard === val('icHard') && d.easy === val('icEasy'));
+    });
+    $('icJapanNote').hidden = !(val('icHard') === '70' && val('icEasy') === '40');
+    render();
+  }));
+  document.querySelectorAll('#icStyles button').forEach((b) => b.addEventListener('click', () => {
+    const d = (b as HTMLElement).dataset;
+    ($('icHard') as HTMLInputElement).value = d.hard!;
+    ($('icEasy') as HTMLInputElement).value = d.easy!;
+    $('icHard').dispatchEvent(new Event('input'));
+  }));
   document.querySelectorAll('.ic-toggle button').forEach((b) => b.addEventListener('click', () => {
     unit = (b as HTMLElement).dataset.unit as 'mi' | 'km';
     document.querySelectorAll('.ic-toggle button').forEach((x) => {
@@ -244,15 +344,13 @@ const meta = {
   $('icSets').addEventListener('click', (e) => {
     const rm = (e.target as HTMLElement).closest('[data-rm]'); if (!rm) return;
     sets.splice(Number((rm.closest('.ic-set') as HTMLElement).dataset.i), 1);
-    $('icSets').innerHTML = ''; render();
+    redraw();
   });
-  $('icAdd').addEventListener('click', () => { sets.push({ reps: 4, dist: 400, rest: 90, pace: '' }); $('icSets').innerHTML = ''; render(); });
-  document.querySelectorAll('.ic-presets button').forEach((b) => b.addEventListener('click', () => {
-    const k = (b as HTMLElement).dataset.preset;
-    if (k === 'a') sets = [{ reps: 4, dist: 400, rest: 90, pace: '' }];
-    else if (k === 'b') sets = [{ reps: 4, dist: 400, rest: 90, pace: '' }, { reps: 4, dist: 200, rest: 60, pace: '' }];
-    else sets = [];
-    $('icSets').innerHTML = ''; render();
+  document.querySelectorAll('#icCombos button').forEach((b) => b.addEventListener('click', () => {
+    sets = COMBOS[(b as HTMLElement).dataset.combo!].map(mk); redraw();
+  }));
+  document.querySelectorAll('.ic-add-row button').forEach((b) => b.addEventListener('click', () => {
+    sets.push(mk(Number((b as HTMLElement).dataset.add))); redraw();
   }));
   $('icPrint').addEventListener('click', () => window.print());
   render();
