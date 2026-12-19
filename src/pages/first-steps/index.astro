@@ -30,6 +30,7 @@ const meta = {
 
     <div class="fs-wizard" id="fsWizard">
       <div class="fs-progress" id="fsProgress" aria-live="polite">Step 1 of 3</div>
+      <button type="button" class="fs-back" id="fsKeep" hidden>&larr; Keep my plan as it is</button>
 
       <section class="fs-step" data-step="1">
         <h2>How many days a week can you get out and do something?</h2>
@@ -74,6 +75,7 @@ const meta = {
     </div>
 
     <section id="fsPlan" hidden>
+      <div class="fs-answers" id="fsAnswers"></div>
       <div class="fs-summary" id="fsSummary"></div>
       <div class="fs-adjust">
         <button type="button" id="fsGood" class="primary">This looks good</button>
@@ -161,6 +163,14 @@ const meta = {
   .fs-toggle{display:inline-flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden}
   .fs-toggle button{font:inherit; font-weight:700; padding:8px 14px; border:0; background:#fff; color:var(--ink); cursor:pointer}
   .fs-toggle button.on{background:var(--blue); color:#fff}
+  .fs-answers{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:6px 14px; margin:18px 0 0}
+  .fs-answers div{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:15px}
+  .fs-answers div:first-child{border-top:0}
+  .fs-answers span{color:var(--muted); font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; display:block}
+  .fs-answers button{font:inherit; font-size:14px; font-weight:600; background:none; border:1.5px solid var(--blue); border-radius:8px; color:var(--blue); padding:4px 10px; cursor:pointer; flex:none}
+  .fs-days button.sel, .fs-days button.sel.best{background:var(--blue); color:#fff; border-color:var(--blue)}
+  .fs-opts button.sel{border-color:var(--blue); box-shadow:inset 0 0 0 1.5px var(--blue)}
+  #fsKeep[hidden]{display:none}
   .fs-back{font:inherit; font-size:14px; background:none; border:0; color:var(--blue); cursor:pointer; padding:4px 0}
   .fs-summary{background:var(--blue-soft); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 18px; margin:18px 0 12px; font-size:16px}
   .fs-summary b{font-family:var(--disp); font-size:20px}
@@ -231,8 +241,23 @@ const meta = {
   function showStep(n: number) {
     document.querySelectorAll('.fs-step').forEach((s) => ((s as HTMLElement).hidden = (s as HTMLElement).dataset.step !== String(n)));
     $('fsProgress').textContent = `Step ${n} of 3`;
+    document.querySelectorAll('.fs-days button').forEach((b) => b.classList.toggle('sel', Number((b as HTMLElement).dataset.days) === st.days));
+    document.querySelectorAll('[data-start]').forEach((b) => b.classList.toggle('sel', Number((b as HTMLElement).dataset.start) === st.start));
     if (n === 3) renderGoals();
   }
+
+  // Editing answers from the plan view. "Keep my plan" puts everything back.
+  let editing: State | null = null;
+  function startEdit(step: number) {
+    editing = { ...st, done: [...st.done] };
+    $('fsPlan').hidden = true;
+    $('fsWizard').hidden = false;
+    $('fsKeep').hidden = false;
+    setWeeks(st.weeks);
+    showStep(step);
+    $('fsWizard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function endEdit() { editing = null; $('fsKeep').hidden = true; }
 
   // Goals offered for each starting point, so the goal is a real step up.
   const GOALS_FOR: Record<number, string[]> = {
@@ -243,13 +268,11 @@ const meta = {
   };
   function renderGoals() {
     $('fsGoals').innerHTML = GOALS.filter((g) => (GOALS_FOR[st.start] || []).includes(g.id)).map((g) => {
-      return `<button type="button" data-goal="${g.id}"><b>${g.name}</b><span>${bigJump(g, st.weeks) ? 'A big step from where you are. Try 6 weeks.' : 'Doable in ' + st.weeks + ' weeks from where you are.'}</span></button>`;
+      return `<button type="button" data-goal="${g.id}"${g.id === st.goal ? ' class="sel"' : ''}><b>${g.name}</b><span>${bigJump(g, st.weeks) ? 'A big step from where you are. Try 6 weeks.' : 'Doable in ' + st.weeks + ' weeks from where you are.'}</span></button>`;
     }).join('');
   }
   const bigJump = (g: { id: string; level: number }, weeks: number) => { const p = pathFor(g); return (p.length - 1 - startPos(p)) / weeks > 1.5; };
 
-  // Build the plan: each week moves from a lower level to the next one up,
-  // so the steps stay small. The last day of the last week is goal day.
   // The steps toward a goal. Distance goals skip the speed days, and the
   // 9 minute mile skips the longer runs, so every step points at the goal.
   const SKIP: Record<string, number[]> = { '5k': [12], mile9: [13, 14] };
@@ -291,6 +314,11 @@ const meta = {
     $('fsWizard').hidden = true;
     $('fsPlan').hidden = false;
     const total = plan.reduce((n, w) => n + w.length, 0);
+    $('fsAnswers').innerHTML = [
+      [1, 'Days a week', String(st.days)],
+      [2, 'Where you are today', START_LABEL[st.start] || ''],
+      [3, 'Goal', `${g.name}, ${st.weeks} weeks`],
+    ].map(([n, k, v]) => `<div><p style="margin:0"><span>${k}</span>${v}</p><button type="button" data-edit="${n}">Change</button></div>`).join('');
     $('fsSummary').innerHTML = `<b>${g.name}</b><br>${st.weeks} weeks, ${st.days} days a week. Week 1 starts with: ${plan[0][0].toLowerCase().replace(/\.$/, '')}.`;
     $('fsWeeks').innerHTML = plan.map((days, w) => `
       <div class="fs-week"><h3>Week ${w + 1}</h3>
@@ -313,6 +341,7 @@ const meta = {
     $('fsDaysMsg').textContent = '';
     $('fsPlan').hidden = true;
     $('fsWizard').hidden = false;
+    endEdit();
     setWeeks(4);
     showStep(1);
   }
@@ -333,6 +362,11 @@ const meta = {
       return;
     }
     st.days = n; $('fsDaysMsg').textContent = '';
+    if (editing && st.goal) {
+      // Only the days changed, so keep the goal and the days already done.
+      st.done = st.done.filter((id) => Number(id.split('-')[1]) < n);
+      endEdit(); save(); renderPlan(); return;
+    }
     showStep(2);
   }));
   document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => {
@@ -345,7 +379,16 @@ const meta = {
     if (!b || b.disabled) return;
     st.goal = b.dataset.goal!; st.shift = 0; st.done = []; st.ok = false;
     st.made = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    save(); renderPlan();
+    endEdit(); save(); renderPlan();
+    $('fsPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('fsAnswers').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-edit]') as HTMLElement | null;
+    if (b) startEdit(Number(b.dataset.edit));
+  });
+  $('fsKeep').addEventListener('click', () => {
+    if (editing) st = editing;
+    endEdit(); setWeeks(st.weeks); renderPlan();
     $('fsPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('fsEasier').addEventListener('click', () => {
