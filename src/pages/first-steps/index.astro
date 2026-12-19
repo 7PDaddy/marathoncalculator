@@ -1,0 +1,338 @@
+---
+import Page from '../../layouts/Page.astro';
+const meta = {
+  title: 'Beginner Walk to Run Plan Builder - MarathonCalculator',
+  description: 'Starting from zero? Answer three questions and get a simple 4 or 6 week walk to run plan you can actually do. Check off each day and watch your progress.',
+  path: '/first-steps/',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'First Steps Plan Builder',
+    url: 'https://marathoncalculator.com/first-steps/',
+    description: 'Starting from zero? Answer three questions and get a simple 4 or 6 week walk to run plan you can actually do. Check off each day and watch your progress.',
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'MarathonCalculator.com' },
+  },
+};
+---
+<Page {...meta}>
+  <h1>Your First Steps Plan</h1>
+  <div class="postmeta">A simple walk to run plan for 2027, built around you</div>
+
+  <article>
+    <p>Goals have to be doable. That is how the habit sticks. When you see
+    yourself making progress, it means something. So this plan starts where
+    you are today, not where you think you should be.</p>
+    <p>Answer three questions. You get a plan for 4 or 6 weeks. If it looks too
+    hard or too easy, change it with one tap.</p>
+
+    <div class="fs-wizard" id="fsWizard">
+      <div class="fs-progress" id="fsProgress" aria-live="polite">Step 1 of 3</div>
+
+      <section class="fs-step" data-step="1">
+        <h2>How many days a week can you get out and do something?</h2>
+        <p class="fs-hint">Be honest. A plan you can keep beats a plan that
+        looks good. Three days is the minimum to build the habit.</p>
+        <div class="fs-days" role="group" aria-label="Days per week">
+          <button type="button" data-days="1" class="low">1</button>
+          <button type="button" data-days="2" class="low">2</button>
+          <button type="button" data-days="3" class="best">3</button>
+          <button type="button" data-days="4" class="best">4</button>
+          <button type="button" data-days="5" class="best">5</button>
+          <button type="button" data-days="6">6</button>
+          <button type="button" data-days="7">7</button>
+        </div>
+        <p class="fs-legend"><span class="sw"></span> 3 to 5 days is the most realistic range for most people.</p>
+        <p class="fs-msg" id="fsDaysMsg" role="alert"></p>
+      </section>
+
+      <section class="fs-step" data-step="2" hidden>
+        <h2>Where are you today?</h2>
+        <div class="fs-opts" role="group" aria-label="Where you are today">
+          <button type="button" data-start="0"><b>Not doing much of anything</b><span>That is fine. This is where it starts.</span></button>
+          <button type="button" data-start="1"><b>I walk once in a while</b><span>A walk here and there.</span></button>
+          <button type="button" data-start="2"><b>I walk most weeks</b><span>A mile is no big deal.</span></button>
+          <button type="button" data-start="5"><b>I jog once in a while</b><span>Some jogging, but not steady.</span></button>
+        </div>
+        <button type="button" class="fs-back" data-back="1">&larr; Back</button>
+      </section>
+
+      <section class="fs-step" data-step="3" hidden>
+        <h2>Pick your goal</h2>
+        <div class="fs-row">
+          <span>How long:</span>
+          <div class="fs-toggle" role="group" aria-label="Plan length">
+            <button type="button" class="on" data-weeks="4" aria-pressed="true">4 weeks</button>
+            <button type="button" data-weeks="6" aria-pressed="false">6 weeks</button>
+          </div>
+        </div>
+        <div class="fs-opts" id="fsGoals" role="group" aria-label="Goal"></div>
+        <button type="button" class="fs-back" data-back="2">&larr; Back</button>
+      </section>
+    </div>
+
+    <section id="fsPlan" hidden>
+      <div class="fs-summary" id="fsSummary"></div>
+      <div class="fs-adjust">
+        <button type="button" id="fsGood" class="primary">This looks good</button>
+        <button type="button" id="fsEasier">Too hard, make it easier</button>
+        <button type="button" id="fsHarder">Too easy, make it harder</button>
+      </div>
+      <p class="fs-msg" id="fsAdjMsg" role="status"></p>
+      <div class="fs-bar"><div id="fsBarFill"></div></div>
+      <p class="fs-count" id="fsCount"></p>
+      <div id="fsWeeks"></div>
+      <div class="fs-tools">
+        <button type="button" id="fsPrint">Print my plan</button>
+        <button type="button" id="fsRestart">Start over</button>
+      </div>
+      <p class="fs-note">Your plan and check marks are saved in this browser
+      only. Nothing is sent anywhere.</p>
+    </section>
+
+    <h2>A few things to know</h2>
+    <ul>
+      <li><b>Pickups</b> mean a little more up tempo for a short stretch, like
+      to the next mailbox or light pole, then ease off. Harder, not hard.</li>
+      <li><b>Easy days</b> are a walk at your own pace. They count.</li>
+      <li><b>Miss a day?</b> Just do the next one. If a whole week feels like
+      too much, tap "make it easier" or repeat the week.</li>
+      <li><b>For runners:</b> start at a 12 minute mile pace, then work
+      toward 10. When you hit your goal, move it.</li>
+    </ul>
+
+    <h2>Why this much?</h2>
+    <p>The CDC says adults need at least 150 minutes a week of moderate
+    activity, like brisk walking, and that you can get there a little at a
+    time (<a href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html">CDC</a>).
+    This plan is a way to start building toward that. Check with your doctor
+    first if you are new to exercise or have risk factors for heart disease
+    (<a href="https://mcpress.mayoclinic.org/healthy-aging/maximize-your-workout-with-interval-training/">Mayo Clinic Press</a>).</p>
+
+    <h2>Already moving?</h2>
+    <p>If you already run, try the <a href="/interval-calculator/">Interval
+    Pace Calculator</a> for track repeats and HIIT.</p>
+  </article>
+
+  <div class="cta-box">Racing a marathon? Try the free
+    <a href="/">Marathon &amp; More Calculator</a>: build your splits, plan
+    segments, and see what your recent races predict.</div>
+
+  <a class="backlink" href="/">&larr; Back to the calculator</a>
+</Page>
+
+<style is:global>
+  .fs-wizard{background:#fff; border:2px solid var(--blue); border-radius:14px; padding:18px 18px 14px; margin:18px 0}
+  .fs-progress{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--blue); margin-bottom:4px}
+  .fs-step h2{margin-top:4px}
+  .fs-step[hidden], #fsPlan[hidden]{display:none}
+  .fs-hint{color:var(--muted); margin:0 0 12px}
+  .fs-days{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-width:460px}
+  .fs-days button{font:inherit; font-family:var(--disp); font-weight:800; font-size:22px; padding:10px 0; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); cursor:pointer}
+  .fs-days button.best{border-color:var(--blue); background:var(--blue-soft)}
+  .fs-days button.low{color:var(--muted); border-style:dashed}
+  .fs-days button:hover{border-color:var(--blue)}
+  .fs-legend{font-size:14px; color:var(--muted); margin:10px 0 0; display:flex; align-items:center; gap:8px}
+  .fs-legend .sw{display:inline-block; width:16px; height:16px; border:1.5px solid var(--blue); background:var(--blue-soft); border-radius:4px}
+  .fs-msg{color:var(--blue); font-weight:600; font-size:15px; margin:10px 0 0; min-height:0}
+  .fs-opts{display:grid; gap:8px; margin-bottom:10px}
+  .fs-opts button{font:inherit; text-align:left; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); cursor:pointer}
+  .fs-opts button:hover{border-color:var(--blue); background:var(--blue-soft)}
+  .fs-opts button b{display:block; font-size:16.5px}
+  .fs-opts button span{display:block; font-size:14px; color:var(--muted)}
+  .fs-opts button[disabled]{opacity:.5; cursor:not-allowed; background:#fff; border-color:var(--line)}
+  .fs-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; font-weight:600}
+  .fs-toggle{display:inline-flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden}
+  .fs-toggle button{font:inherit; font-weight:700; padding:8px 14px; border:0; background:#fff; color:var(--ink); cursor:pointer}
+  .fs-toggle button.on{background:var(--blue); color:#fff}
+  .fs-back{font:inherit; font-size:14px; background:none; border:0; color:var(--blue); cursor:pointer; padding:4px 0}
+  .fs-summary{background:var(--blue-soft); border-left:4px solid var(--blue); border-radius:0 10px 10px 0; padding:14px 18px; margin:18px 0 12px; font-size:16px}
+  .fs-summary b{font-family:var(--disp); font-size:20px}
+  .fs-adjust, .fs-tools{display:flex; flex-wrap:wrap; gap:8px}
+  .fs-adjust button, .fs-tools button{font:inherit; font-weight:600; font-size:15px; padding:8px 14px; border:1.5px solid var(--blue); border-radius:8px; background:#fff; color:var(--blue); cursor:pointer}
+  .fs-adjust button.primary{background:var(--blue); color:#fff}
+  .fs-bar{height:10px; background:var(--line); border-radius:6px; overflow:hidden; margin:16px 0 4px}
+  .fs-bar div{height:100%; width:0; background:var(--blue); transition:width .3s}
+  .fs-count{font-size:14.5px; color:var(--muted); margin:0 0 10px}
+  .fs-week{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px}
+  .fs-week h3{margin:0 0 8px; font-size:17px}
+  .fs-day{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--line); cursor:pointer}
+  .fs-day:first-of-type{border-top:0}
+  .fs-day input{width:22px; height:22px; margin:1px 0 0; flex:none; accent-color:var(--blue)}
+  .fs-day .lbl{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; display:block}
+  .fs-day.done .txt{text-decoration:line-through; color:var(--muted)}
+  .fs-day.goal{background:var(--blue-soft); border-radius:8px; padding:8px}
+  .fs-tools{margin-top:12px}
+  .fs-note{color:var(--muted); font-size:14px}
+  @media print{
+    header, footer, .cta-box, .backlink, .fs-wizard, .fs-adjust, .fs-tools, .fs-bar, .fs-count, #fsAdjMsg{display:none !important}
+    body{background:#fff}
+  }
+</style>
+
+<script>
+  // Each level is one day's session, from easiest to hardest.
+  const LEVELS = [
+    'Walk half a mile, easy.',
+    'Walk 1 mile, easy.',
+    'Walk 1 mile. Add 3 or 4 pickups: a little more up tempo to the next mailbox or light pole, then ease off.',
+    'Walk 1.5 miles, with a few pickups.',
+    'Walk 2 miles at a steady pace.',
+    'Walk and jog 1 mile: jog 1 minute, walk 2 minutes, and repeat.',
+    'Walk and jog 1.5 miles: jog 2 minutes, walk 1 minute, and repeat.',
+    'Jog half a mile without stopping, then walk half a mile.',
+    'Jog 1 mile without stopping. A 12 minute mile pace is fine.',
+    'Jog 1 mile, then walk half a mile. Add a few pickups in the jog.',
+    'Run 1.5 miles, easy.',
+    'Run 2 miles, easy.',
+    'Run 1 mile with a few faster stretches, working toward a 10 minute mile.',
+  ];
+  const EASY_DAY = 'Easy day: walk 15 to 20 minutes at your own pace.';
+  const GOALS = [
+    { id: 'walk2', level: 4, name: 'Walk 2 miles without stopping', day: 'Goal day: walk 2 miles without stopping.' },
+    { id: 'jog1', level: 8, name: 'Jog 1 mile without stopping', day: 'Goal day: jog 1 mile without stopping.' },
+    { id: 'mile12', level: 9, name: 'Run a mile in under 12 minutes', day: 'Goal day: run 1 mile and aim for under 12:00.' },
+    { id: 'run2', level: 11, name: 'Run 2 miles without stopping', day: 'Goal day: run 2 miles without stopping.' },
+    { id: 'mile10', level: 12, name: 'Run a mile in under 10 minutes', day: 'Goal day: run 1 mile and aim for under 10:00.' },
+  ];
+  const KEY = 'fsPlan.v1';
+  type State = { days: number; start: number; weeks: number; goal: string; shift: number; done: string[]; ok: boolean };
+  let st: State = { days: 0, start: -1, weeks: 4, goal: '', shift: 0, done: [], ok: false };
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  const goalOf = () => GOALS.find((g) => g.id === st.goal)!;
+  const DAY_NAMES = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'];
+
+  function showStep(n: number) {
+    document.querySelectorAll('.fs-step').forEach((s) => ((s as HTMLElement).hidden = (s as HTMLElement).dataset.step !== String(n)));
+    $('fsProgress').textContent = `Step ${n} of 3`;
+    if (n === 3) renderGoals();
+  }
+
+  function renderGoals() {
+    $('fsGoals').innerHTML = GOALS.map((g) => {
+      const already = g.level <= st.start;
+      return `<button type="button" data-goal="${g.id}"${already ? ' disabled' : ''}><b>${g.name}</b><span>${already ? 'You are past this one. Pick a bigger goal.' : bigJump(g.level, st.weeks) ? 'A big step from where you are. Try 6 weeks.' : 'Doable in ' + st.weeks + ' weeks from where you are.'}</span></button>`;
+    }).join('');
+  }
+  const bigJump = (target: number, weeks: number) => (target - st.start) / weeks > 2;
+
+  // Build the plan: each week moves from a lower level to the next one up,
+  // so the steps stay small. The last day of the last week is goal day.
+  function buildPlan(): string[][] {
+    const g = goalOf();
+    const start = Math.max(0, Math.min(g.level - 1, st.start + st.shift));
+    const span = g.level - start;
+    const weeks: string[][] = [];
+    const main = Math.min(st.days, 4); // days 5 to 7 are easy days
+    for (let w = 0; w < st.weeks; w++) {
+      const lo = Math.min(g.level - 1, start + Math.floor((span * w) / st.weeks));
+      const hi = Math.min(g.level, lo + 1);
+      const firstHalf = Math.ceil(main / 2);
+      const days: string[] = [];
+      for (let d = 0; d < st.days; d++) {
+        if (d >= main) days.push(EASY_DAY);
+        else days.push(LEVELS[d < firstHalf ? lo : (w === st.weeks - 1 ? Math.min(hi, g.level - 1) : hi)]);
+      }
+      weeks.push(days);
+    }
+    // Goal day replaces the last hard day of the last week.
+    const last = weeks[weeks.length - 1];
+    last[main - 1] = g.day;
+    return weeks;
+  }
+
+  function renderPlan() {
+    const g = goalOf();
+    const plan = buildPlan();
+    $('fsWizard').hidden = true;
+    $('fsPlan').hidden = false;
+    const total = plan.reduce((n, w) => n + w.length, 0);
+    $('fsSummary').innerHTML = `<b>${g.name}</b><br>${st.weeks} weeks, ${st.days} days a week. Week 1 starts with: ${plan[0][0].toLowerCase().replace(/\.$/, '')}.`;
+    $('fsWeeks').innerHTML = plan.map((days, w) => `
+      <div class="fs-week"><h3>Week ${w + 1}</h3>
+        ${days.map((t, d) => {
+          const id = `${w}-${d}`;
+          const isGoal = t.startsWith('Goal day');
+          const on = st.done.includes(id);
+          return `<label class="fs-day${on ? ' done' : ''}${isGoal ? ' goal' : ''}"><input type="checkbox" data-id="${id}"${on ? ' checked' : ''}><span><span class="lbl">${DAY_NAMES[d]}</span><span class="txt">${t}</span></span></label>`;
+        }).join('')}
+      </div>`).join('');
+    const done = st.done.length;
+    ($('fsBarFill') as HTMLElement).style.width = `${Math.round((done / total) * 100)}%`;
+    $('fsCount').textContent = done === 0 ? `0 of ${total} days done. Day 1 is the hardest one.` : done === total ? `All ${total} days done. You did it. Now move the goal.` : `${done} of ${total} days done. Keep going.`;
+  }
+
+  function reset() {
+    st = { days: 0, start: -1, weeks: 4, goal: '', shift: 0, done: [], ok: false };
+    try { localStorage.removeItem(KEY); } catch {}
+    $('fsAdjMsg').textContent = '';
+    $('fsDaysMsg').textContent = '';
+    $('fsPlan').hidden = true;
+    $('fsWizard').hidden = false;
+    setWeeks(4);
+    showStep(1);
+  }
+
+  function setWeeks(n: number) {
+    st.weeks = n;
+    document.querySelectorAll('.fs-toggle button').forEach((b) => {
+      const on = (b as HTMLElement).dataset.weeks === String(n);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  // Events
+  document.querySelectorAll('.fs-days button').forEach((b) => b.addEventListener('click', () => {
+    const n = Number((b as HTMLElement).dataset.days);
+    if (n < 3) {
+      $('fsDaysMsg').textContent = "Let's aim for at least 3. Three days is the minimum to build the habit, and you can do it.";
+      return;
+    }
+    st.days = n; $('fsDaysMsg').textContent = '';
+    showStep(2);
+  }));
+  document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => {
+    st.start = Number((b as HTMLElement).dataset.start); showStep(3);
+  }));
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => showStep(Number((b as HTMLElement).dataset.back))));
+  document.querySelectorAll('.fs-toggle button').forEach((b) => b.addEventListener('click', () => { setWeeks(Number((b as HTMLElement).dataset.weeks)); renderGoals(); }));
+  $('fsGoals').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-goal]') as HTMLButtonElement | null;
+    if (!b || b.disabled) return;
+    st.goal = b.dataset.goal!; st.shift = 0; st.done = []; st.ok = false;
+    save(); renderPlan();
+    $('fsPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('fsEasier').addEventListener('click', () => {
+    if (st.start + st.shift > 0) { st.shift--; $('fsAdjMsg').textContent = 'Made it easier. Week 1 starts a step back.'; }
+    else if (st.weeks === 4) { setWeeks(6); $('fsAdjMsg').textContent = 'Made it easier. Same goal, spread over 6 weeks, so each step is smaller.'; }
+    else { $('fsAdjMsg').textContent = 'This is the easiest version. Start over and pick a smaller goal.'; return; }
+    st.done = []; save(); renderPlan();
+  });
+  $('fsHarder').addEventListener('click', () => {
+    const g = goalOf();
+    if (st.start + st.shift >= g.level - 1) { $('fsAdjMsg').textContent = 'You are close to this goal already. Start over and pick a bigger one.'; return; }
+    st.shift++; st.done = []; $('fsAdjMsg').textContent = 'Made it harder. Week 1 starts a step up.'; save(); renderPlan();
+  });
+  $('fsGood').addEventListener('click', () => {
+    st.ok = true; save();
+    $('fsAdjMsg').textContent = 'Saved. Check off each day as you go. Your plan stays in this browser.';
+  });
+  $('fsWeeks').addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement; const id = t.dataset.id; if (!id) return;
+    st.done = t.checked ? [...st.done, id] : st.done.filter((x) => x !== id);
+    save(); renderPlan();
+  });
+  $('fsPrint').addEventListener('click', () => window.print());
+  $('fsRestart').addEventListener('click', () => { reset(); $('fsWizard').scrollIntoView({ behavior: 'smooth' }); });
+
+  // Pick up a saved plan if there is one.
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.goal && GOALS.some((g) => g.id === saved.goal)) { st = saved; setWeeks(st.weeks); renderPlan(); }
+  } catch {}
+</script>
