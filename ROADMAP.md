@@ -3,9 +3,31 @@
 A working list of ideas for MarathonCalculator.com. Nothing here is built
 yet. Edit freely: move things up, cross things out, add notes.
 
-Last updated: December 18, 2026
+Last updated: December 19, 2026
 
-## Next up: the timed watch version
+## Next up: First Steps daily log for AI
+
+The First Steps plan builder (`/first-steps/`) is live. It already copies a
+prompt for an AI assistant. The next step is a daily "log entry" people tell
+their assistant after each workout, so the AI can recap the day and keep
+them going. This is all about encouragement.
+
+**Ideas**
+- After checking off a day, offer a short log entry to copy: date, which
+  day of the plan, what they did, how it felt (easy, okay, hard), and one
+  note in their own words.
+- Keep it quick: a few taps, then copy. The page sends nothing anywhere.
+- Word it so the AI answers with a short recap and some encouragement, and
+  says what is next on the plan.
+- Encourage people to use AI to look at everything: their plan, their
+  logs, and how the weeks are going.
+
+**Before launch**
+- Get a few people to test First Steps for 2027 and tell us what is
+  confusing.
+- Write the 2027 post that points to `/first-steps/`.
+
+## Then: the timed watch version
 
 A second interval tool for running anywhere, not just the track. Think
 fartlek: you go by time, and your watch tells you how far you went.
