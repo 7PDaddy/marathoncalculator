@@ -88,8 +88,22 @@ const meta = {
         <button type="button" id="fsPrint">Print my plan</button>
         <button type="button" id="fsRestart">Start over</button>
       </div>
+      <div class="fs-share">
+        <h2>Stay on track</h2>
+        <p>Tell someone. It is easier to keep going when somebody knows. Or hand
+        your plan to your AI assistant (ChatGPT, Claude, Gemini or whatever you
+        use) so it can check in with you. The prompt is built from your answers,
+        your plan and your progress, so it is unique to you.</p>
+        <div class="fs-tools">
+          <button type="button" id="fsShareFriend">Share with a friend</button>
+          <button type="button" id="fsShareAI">Copy a prompt for my AI assistant</button>
+        </div>
+        <p class="fs-msg" id="fsShareMsg" role="status"></p>
+        <textarea id="fsShareText" readonly hidden aria-label="Text to share"></textarea>
+        <p class="fs-note">More on this: <a href="/use-ai-to-plan-your-marathon-pace/">using AI to plan your running</a>.</p>
+      </div>
       <p class="fs-note">Your plan and check marks are saved in this browser
-      only. Nothing is sent anywhere.</p>
+      only. Nothing is sent anywhere unless you choose to share it.</p>
     </section>
 
     <h2>A few things to know</h2>
@@ -166,8 +180,11 @@ const meta = {
   .fs-day.goal{background:var(--blue-soft); border-radius:8px; padding:8px}
   .fs-tools{margin-top:12px}
   .fs-note{color:var(--muted); font-size:14px}
+  .fs-share{margin-top:22px}
+  .fs-share textarea{display:block; width:100%; box-sizing:border-box; min-height:220px; margin-top:10px; font:inherit; font-size:14px; padding:10px; border:1.5px solid var(--line); border-radius:8px; color:var(--ink); background:#fff}
+  .fs-share textarea[hidden]{display:none}
   @media print{
-    header, footer, .cta-box, .backlink, .fs-wizard, .fs-adjust, .fs-tools, .fs-bar, .fs-count, #fsAdjMsg{display:none !important}
+    header, footer, .cta-box, .backlink, .fs-share, .fs-wizard, .fs-adjust, .fs-tools, .fs-bar, .fs-count, #fsAdjMsg{display:none !important}
     body{background:#fff}
   }
 </style>
@@ -188,6 +205,9 @@ const meta = {
     'Run 1.5 miles, easy.',
     'Run 2 miles, easy.',
     'Run 1 mile with a few faster stretches, working toward a 10 minute mile.',
+    'Run 2.5 miles, easy.',
+    'Run 3 miles, easy.',
+    'Run 1 mile with a few faster stretches, working toward a 9 minute mile.',
   ];
   const EASY_DAY = 'Easy day: walk 15 to 20 minutes at your own pace.';
   const GOALS = [
@@ -196,9 +216,11 @@ const meta = {
     { id: 'mile12', level: 9, name: 'Run a mile in under 12 minutes', day: 'Goal day: run 1 mile and aim for under 12:00.' },
     { id: 'run2', level: 11, name: 'Run 2 miles without stopping', day: 'Goal day: run 2 miles without stopping.' },
     { id: 'mile10', level: 12, name: 'Run a mile in under 10 minutes', day: 'Goal day: run 1 mile and aim for under 10:00.' },
+    { id: '5k', level: 14, name: 'Run a 5K (3.1 miles) without stopping', day: 'Goal day: run 3.1 miles without stopping.' },
+    { id: 'mile9', level: 15, name: 'Run a mile in under 9 minutes', day: 'Goal day: run 1 mile and aim for under 9:00.' },
   ];
   const KEY = 'fsPlan.v1';
-  type State = { days: number; start: number; weeks: number; goal: string; shift: number; done: string[]; ok: boolean };
+  type State = { days: number; start: number; weeks: number; goal: string; shift: number; done: string[]; ok: boolean; made?: string };
   let st: State = { days: 0, start: -1, weeks: 4, goal: '', shift: 0, done: [], ok: false };
 
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -212,36 +234,54 @@ const meta = {
     if (n === 3) renderGoals();
   }
 
+  // Goals offered for each starting point, so the goal is a real step up.
+  const GOALS_FOR: Record<number, string[]> = {
+    0: ['walk2', 'jog1', 'mile12'],
+    1: ['walk2', 'jog1', 'mile12', 'run2'],
+    2: ['jog1', 'mile12', 'run2', 'mile10'],
+    5: ['run2', 'mile10', '5k', 'mile9'],
+  };
   function renderGoals() {
-    $('fsGoals').innerHTML = GOALS.map((g) => {
-      const already = g.level <= st.start;
-      return `<button type="button" data-goal="${g.id}"${already ? ' disabled' : ''}><b>${g.name}</b><span>${already ? 'You are past this one. Pick a bigger goal.' : bigJump(g.level, st.weeks) ? 'A big step from where you are. Try 6 weeks.' : 'Doable in ' + st.weeks + ' weeks from where you are.'}</span></button>`;
+    $('fsGoals').innerHTML = GOALS.filter((g) => (GOALS_FOR[st.start] || []).includes(g.id)).map((g) => {
+      return `<button type="button" data-goal="${g.id}"><b>${g.name}</b><span>${bigJump(g, st.weeks) ? 'A big step from where you are. Try 6 weeks.' : 'Doable in ' + st.weeks + ' weeks from where you are.'}</span></button>`;
     }).join('');
   }
-  const bigJump = (target: number, weeks: number) => (target - st.start) / weeks > 2;
+  const bigJump = (g: { id: string; level: number }, weeks: number) => { const p = pathFor(g); return (p.length - 1 - startPos(p)) / weeks > 1.5; };
 
   // Build the plan: each week moves from a lower level to the next one up,
   // so the steps stay small. The last day of the last week is goal day.
+  // The steps toward a goal. Distance goals skip the speed days, and the
+  // 9 minute mile skips the longer runs, so every step points at the goal.
+  const SKIP: Record<string, number[]> = { '5k': [12], mile9: [13, 14] };
+  function pathFor(g: { id: string; level: number }): number[] {
+    return LEVELS.map((_, i) => i).filter((i) => i <= g.level && !(SKIP[g.id] || []).includes(i));
+  }
+  const startPos = (path: number[]) => Math.max(0, path.findIndex((l) => l >= st.start));
+  const curPos = (path: number[]) => Math.max(0, Math.min(path.length - 2, startPos(path) + st.shift));
+
+  // Build the plan: each week moves from one step to the next, so the steps
+  // stay small. The last week reaches the top step, and its last hard day is
+  // goal day.
   function buildPlan(): string[][] {
     const g = goalOf();
-    const start = Math.max(0, Math.min(g.level - 1, st.start + st.shift));
-    const span = g.level - start;
+    const path = pathFor(g);
+    const top = path.length - 1; // the last step before goal day
+    const start = curPos(path);
+    const span = top - start;
     const weeks: string[][] = [];
     const main = Math.min(st.days, 4); // days 5 to 7 are easy days
+    const firstHalf = Math.ceil(main / 2);
     for (let w = 0; w < st.weeks; w++) {
-      const lo = Math.min(g.level - 1, start + Math.floor((span * w) / st.weeks));
-      const hi = Math.min(g.level, lo + 1);
-      const firstHalf = Math.ceil(main / 2);
+      const lo = Math.min(top, start + Math.round((span * w) / (st.weeks - 1)));
+      const hi = Math.min(top, lo + 1);
       const days: string[] = [];
       for (let d = 0; d < st.days; d++) {
         if (d >= main) days.push(EASY_DAY);
-        else days.push(LEVELS[d < firstHalf ? lo : (w === st.weeks - 1 ? Math.min(hi, g.level - 1) : hi)]);
+        else days.push(LEVELS[path[d < firstHalf ? lo : hi]]);
       }
       weeks.push(days);
     }
-    // Goal day replaces the last hard day of the last week.
-    const last = weeks[weeks.length - 1];
-    last[main - 1] = g.day;
+    weeks[weeks.length - 1][main - 1] = g.day;
     return weeks;
   }
 
@@ -304,18 +344,20 @@ const meta = {
     const b = (e.target as HTMLElement).closest('[data-goal]') as HTMLButtonElement | null;
     if (!b || b.disabled) return;
     st.goal = b.dataset.goal!; st.shift = 0; st.done = []; st.ok = false;
+    st.made = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     save(); renderPlan();
     $('fsPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('fsEasier').addEventListener('click', () => {
-    if (st.start + st.shift > 0) { st.shift--; $('fsAdjMsg').textContent = 'Made it easier. Week 1 starts a step back.'; }
+    if (curPos(pathFor(goalOf())) > 0) { st.shift--; $('fsAdjMsg').textContent = 'Made it easier. Week 1 starts a step back.'; }
     else if (st.weeks === 4) { setWeeks(6); $('fsAdjMsg').textContent = 'Made it easier. Same goal, spread over 6 weeks, so each step is smaller.'; }
     else { $('fsAdjMsg').textContent = 'This is the easiest version. Start over and pick a smaller goal.'; return; }
     st.done = []; save(); renderPlan();
   });
   $('fsHarder').addEventListener('click', () => {
     const g = goalOf();
-    if (st.start + st.shift >= g.level - 1) { $('fsAdjMsg').textContent = 'You are close to this goal already. Start over and pick a bigger one.'; return; }
+    const p = pathFor(g);
+    if (curPos(p) >= p.length - 2) { $('fsAdjMsg').textContent = 'You are close to this goal already. Start over and pick a bigger one.'; return; }
     st.shift++; st.done = []; $('fsAdjMsg').textContent = 'Made it harder. Week 1 starts a step up.'; save(); renderPlan();
   });
   $('fsGood').addEventListener('click', () => {
@@ -329,6 +371,79 @@ const meta = {
   });
   $('fsPrint').addEventListener('click', () => window.print());
   $('fsRestart').addEventListener('click', () => { reset(); $('fsWizard').scrollIntoView({ behavior: 'smooth' }); });
+
+  // Sharing: build the text here, copy it or open the share sheet. Nothing is sent by this page.
+  const START_LABEL: Record<number, string> = {
+    0: 'I have not been doing much of anything',
+    1: 'I walk once in a while',
+    2: 'I walk most weeks',
+    5: 'I jog once in a while',
+  };
+  const lc = (s: string) => s[0].toLowerCase() + s.slice(1);
+  const PAGE = 'https://marathoncalculator.com/first-steps/';
+  function counts() {
+    const plan = buildPlan();
+    const total = plan.reduce((n, w) => n + w.length, 0);
+    let wk = plan.findIndex((days, w) => days.some((_, d) => !st.done.includes(`${w}-${d}`)));
+    if (wk < 0) wk = plan.length - 1;
+    return { plan, total, wk };
+  }
+  function friendText(): string {
+    const g = goalOf(); const { plan, wk } = counts();
+    return [
+      `I am doing a ${st.weeks} week plan, ${st.days} days a week. My goal: ${lc(g.name)}.`,
+      `So far I have done ${st.done.length} days. This is week ${wk + 1}:`,
+      ...plan[wk].map((s, d) => `- Day ${d + 1}: ${s}`),
+      `Help keep me honest and check in on me. Want to start too? Build your own plan at ${PAGE}`,
+    ].join('\n');
+  }
+  function aiText(): string {
+    const g = goalOf(); const { plan, total, wk } = counts();
+    const lines = [
+      'I am starting a simple walk to run plan, and I would like your help staying on track. Please act as a friendly, practical coach. Keep your answers short and plain. Do not add harder workouts or change my goal unless I ask.',
+      '',
+      'About me:',
+      `- Where I started: ${START_LABEL[st.start] || ''}`,
+      `- Days a week I can do: ${st.days}`,
+      `- My goal: ${lc(g.name)}, in ${st.weeks} weeks`,
+      ...(st.made ? [`- Plan made on: ${st.made}`] : []),
+      `- Progress so far: ${st.done.length} of ${total} days done. I am on week ${wk + 1}.`,
+      '',
+      'My plan ([x] means done):',
+    ];
+    plan.forEach((days, w) => {
+      lines.push(`Week ${w + 1}`);
+      days.forEach((s, d) => lines.push(`[${st.done.includes(`${w}-${d}`) ? 'x' : ' '}] Day ${d + 1}: ${s}`));
+    });
+    lines.push(
+      '',
+      'Notes: "pickups" mean a little more up tempo for a short stretch, then ease off. Harder, not hard. Easy days are a walk at my own pace.',
+      '',
+      'How to help me:',
+      '1. When I check in, ask what I did and how it felt, and tell me what is next on my plan.',
+      '2. If I miss days, help me pick up where I left off. No guilt.',
+      '3. If it feels too hard, suggest repeating a day or a week. If it feels too easy, suggest moving ahead one step in my plan.',
+      '4. If I mention pain, dizziness or chest discomfort, tell me to stop and check with a doctor.',
+      '5. When I reach my goal, help me pick the next one.',
+      '',
+      'Start by asking how my last workout went, or help me pick my days for this week.',
+    );
+    return lines.join('\n');
+  }
+  async function copyOut(text: string, done: string) {
+    const ta = $('fsShareText') as HTMLTextAreaElement;
+    ta.value = text; ta.hidden = false;
+    try { await navigator.clipboard.writeText(text); $('fsShareMsg').textContent = done; }
+    catch { ta.focus(); ta.select(); $('fsShareMsg').textContent = 'Select the text below and copy it.'; }
+  }
+  $('fsShareFriend').addEventListener('click', async () => {
+    const text = friendText();
+    if (navigator.share) {
+      try { await navigator.share({ title: 'My First Steps plan', text }); $('fsShareMsg').textContent = 'Shared.'; return; } catch { /* cancelled, fall back to copy */ }
+    }
+    copyOut(text, 'Copied. Paste it in a text or email to a friend.');
+  });
+  $('fsShareAI').addEventListener('click', () => copyOut(aiText(), 'Copied. Paste it into your AI assistant to get started. Copy it again after you check off a few days, so it has your latest progress.'));
 
   // Pick up a saved plan if there is one.
   try {
