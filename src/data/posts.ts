@@ -9,6 +9,7 @@
 export interface Post { title: string; url: string; date: string; blurb: string; image?: string; alt?: string; }
 
 export const posts: Post[] = [
+  { title: '2027 Goals: Start Small With a First Steps Plan', url: '/2027-goals/', date: 'December 26, 2026', blurb: 'The day after Christmas is a good day to start. Walk half a mile, then build a simple plan you can actually do.' },
   { title: 'How to Use AI to Plan Your Marathon Pace', url: '/use-ai-to-plan-your-marathon-pace/', date: 'October 13, 2026', blurb: 'Build the pace in the calculator, then pressure test it with AI. The workflow, the prompts, and where AI gets it wrong.' },
   { title: 'What to Ask AI About Your Training Runs', url: '/analyze-training-runs-with-ai/', date: 'October 13, 2026', blurb: "What to share, what to ask, and how to check an AI assistant's feedback against your actual race plan." },
   { title: 'Sub-4 Hour Marathon: Three Pace Plans That Actually Work', url: '/sub-4-hour-marathon-pace/', date: 'August 23, 2026', blurb: "The textbook, the pro playbook, and the founder's honest hold-on method, each as a live plan." },
