@@ -10,21 +10,21 @@ const entriesOld = entries.filter((e) => yearOf(e.date) < CURRENT_YEAR);
 const oldYears = [...new Set([...logOld, ...entriesOld].map((x) => yearOf(x.date)))].sort((a, b) => b - a);
 const meta = {
   title: 'Marathon Journal - MarathonCalculator',
-  description: 'A running journal: training for the Las Vegas Marathon, with the calculator for the pace and AI for the second opinion. Honest notes, including what went wrong.',
+  description: 'A running journal: honest training notes, setbacks included, with the calculator for the pace and AI for the second opinion.',
   path: '/journal/',
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'The Marathon Journal',
     url: 'https://marathoncalculator.com/journal/',
-    description: 'A running journal: training for the Las Vegas Marathon, with the calculator for the pace and AI for the second opinion.',
+    description: 'A running journal: honest training notes, setbacks included, with the calculator for the pace and AI for the second opinion.',
     isPartOf: { '@type': 'WebSite', name: 'Marathon & More Calculator', url: 'https://marathoncalculator.com/' },
   },
 };
 ---
 <Page {...meta}>
   <h1>The Marathon Journal</h1>
-  <div class="postmeta">Training for the Las Vegas Marathon</div>
+  <div class="postmeta">Honest training notes, setbacks included</div>
 
   <article>
     <p>This is where I think out loud while I train. I use the calculator to
