@@ -3,6 +3,7 @@
 import Base from './Base.astro';
 import './post.css';
 import { posts } from '../data/posts';
+import { CURRENT_YEAR } from '../data/years';
 const post = posts.find((p) => p.url === Astro.props.path);
 const image = post?.image;
 const props = {
@@ -39,7 +40,7 @@ const props = {
     <slot />
 
     <footer>
-      <a href="https://marathoncalculator.com">MarathonCalculator.com</a> ·
+      &copy; {CURRENT_YEAR} <a href="https://marathoncalculator.com">MarathonCalculator.com</a> ·
       free &amp; open source · built by a runner, for runners
     </footer>
   </div>
