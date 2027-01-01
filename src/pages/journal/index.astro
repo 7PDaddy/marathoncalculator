@@ -2,23 +2,29 @@
 import Page from '../../layouts/Page.astro';
 import { entries } from '../../data/journal';
 import { log } from '../../data/log';
+import { CURRENT_YEAR, yearOf } from '../../data/years';
+const logNow = log.filter((l) => yearOf(l.date) >= CURRENT_YEAR);
+const logOld = log.filter((l) => yearOf(l.date) < CURRENT_YEAR);
+const entriesNow = entries.filter((e) => yearOf(e.date) >= CURRENT_YEAR);
+const entriesOld = entries.filter((e) => yearOf(e.date) < CURRENT_YEAR);
+const oldYears = [...new Set([...logOld, ...entriesOld].map((x) => yearOf(x.date)))].sort((a, b) => b - a);
 const meta = {
   title: 'Marathon Journal - MarathonCalculator',
-  description: 'A running journal: training for the Las Vegas Marathon, with the calculator for the pace and AI for the second opinion. Honest notes, including what went wrong.',
+  description: 'A running journal: honest training notes, setbacks included, with the calculator for the pace and AI for the second opinion.',
   path: '/journal/',
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'The Marathon Journal',
     url: 'https://marathoncalculator.com/journal/',
-    description: 'A running journal: training for the Las Vegas Marathon, with the calculator for the pace and AI for the second opinion.',
+    description: 'A running journal: honest training notes, setbacks included, with the calculator for the pace and AI for the second opinion.',
     isPartOf: { '@type': 'WebSite', name: 'Marathon & More Calculator', url: 'https://marathoncalculator.com/' },
   },
 };
 ---
 <Page {...meta}>
   <h1>The Marathon Journal</h1>
-  <div class="postmeta">Training for the Las Vegas Marathon</div>
+  <div class="postmeta">Honest training notes, setbacks included</div>
 
   <article>
     <p>This is where I think out loud while I train. I use the calculator to
@@ -27,23 +33,53 @@ const meta = {
     got wrong.</p>
 
     <h2 id="log">Training log</h2>
-    {log.map((l) => (
+    {logNow.length ? logNow.map((l) => (
       <section class="log-entry">
         <div class="when"><time datetime={l.iso}>{l.date}</time>{l.label && ` · ${l.label}`}</div>
         {l.text.map((p) => <p>{p}</p>)}
       </section>
-    ))}
+    )) : <p class="none">No {CURRENT_YEAR} entries yet.</p>}
 
     <h2>Journal entries</h2>
-    <ul class="entry-list">
-      {entries.map((e) => (
-        <li>
-          <a href={e.url}>{e.title}</a>
-          <span class="when">{e.date}</span>
-          {e.blurb}
-        </li>
-      ))}
-    </ul>
+    {entriesNow.length ? (
+      <ul class="entry-list">
+        {entriesNow.map((e) => (
+          <li>
+            <a href={e.url}>{e.title}</a>
+            <span class="when">{e.date}</span>
+            {e.blurb}
+          </li>
+        ))}
+      </ul>
+    ) : <p class="none">No {CURRENT_YEAR} entries yet.</p>}
+
+    <h2 id="archive">Archive</h2>
+    {oldYears.map((y) => {
+      const yl = logOld.filter((l) => yearOf(l.date) === y);
+      const ye = entriesOld.filter((e) => yearOf(e.date) === y);
+      return (
+        <details class="archive">
+          <summary>{y} ({yl.length} log {yl.length === 1 ? 'entry' : 'entries'}, {ye.length} journal {ye.length === 1 ? 'entry' : 'entries'})</summary>
+          {yl.map((l) => (
+          <section class="log-entry">
+            <div class="when"><time datetime={l.iso}>{l.date}</time>{l.label && ` · ${l.label}`}</div>
+            {l.text.map((p) => <p>{p}</p>)}
+          </section>
+          ))}
+          {ye.length > 0 && (
+            <ul class="entry-list">
+              {ye.map((e) => (
+                <li>
+                  <a href={e.url}>{e.title}</a>
+                  <span class="when">{e.date}</span>
+                  {e.blurb}
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      );
+    })}
   </article>
 
   <a class="backlink" href="/">&larr; Back to the calculator</a>
@@ -53,4 +89,7 @@ const meta = {
   .log-entry{padding:12px 0 4px; border-bottom:1px solid var(--line)}
   .log-entry .when{color:var(--muted); font-size:14px; font-weight:600; margin-bottom:6px}
   .log-entry p{margin:0 0 10px}
+  .none{color:var(--muted)}
+  .archive{border-bottom:1px solid var(--line)}
+  .archive summary{cursor:pointer; padding:12px 0; font-weight:700; color:var(--blue)}
 </style>

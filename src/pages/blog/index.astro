@@ -2,6 +2,10 @@
 import Page from '../../layouts/Page.astro';
 import PostCard from '../../components/PostCard.astro';
 import { posts } from '../../data/posts';
+import { CURRENT_YEAR, yearOf } from '../../data/years';
+const current = posts.filter((p) => yearOf(p.date, p.year) >= CURRENT_YEAR);
+const older = posts.filter((p) => yearOf(p.date, p.year) < CURRENT_YEAR);
+const years = [...new Set(older.map((p) => yearOf(p.date, p.year)))].sort((a, b) => b - a);
 const meta = {
   title: 'Marathon Training Blog - MarathonCalculator',
   description: 'Marathon pacing plans, race strategy, and how to use AI for training. Every post opens a live plan in the free Marathon & More Calculator.',
@@ -28,12 +32,25 @@ const meta = {
     open a live plan you can tweak in the calculator.</p>
   </div>
 
-  <section aria-label="All posts">
-    {posts.map((p) => <PostCard post={p} />)}
+  <section aria-label={`${CURRENT_YEAR} posts`}>
+    {current.map((p) => <PostCard post={p} />)}
+  </section>
+
+  <section class="archive" aria-label="Archive">
+    <h2>Archive</h2>
+    {years.map((y) => {
+      const list = older.filter((p) => yearOf(p.date, p.year) === y);
+      return (
+        <details>
+          <summary>{y} ({list.length} {list.length === 1 ? 'post' : 'posts'})</summary>
+          {list.map((p) => <PostCard post={p} />)}
+        </details>
+      );
+    })}
   </section>
 
   <div class="cta-box" style="margin-top:26px">Looking for the running journal?
-    <a href="/journal/">Follow the Phoenix Marathon training here</a>.</div>
+    <a href="/journal/">Follow my marathon training here</a>.</div>
 
   <a class="backlink" href="/">&larr; Back to the calculator</a>
 </Page>
@@ -41,4 +58,8 @@ const meta = {
 <style>
   .intro{text-align:center; margin:8px 0 12px}
   .intro p{color:var(--muted); max-width:520px; margin:0 auto}
+  .archive{margin-top:34px}
+  .archive > h2{font-family:var(--disp); font-size:22px; margin:0 0 6px}
+  .archive details{border-bottom:1px solid var(--line)}
+  .archive summary{cursor:pointer; padding:12px 0; font-weight:700; color:var(--blue)}
 </style>

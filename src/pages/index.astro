@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { posts } from '../data/posts';
+import { CURRENT_YEAR, yearOf } from '../data/years';
+const currentPosts = posts.filter((p) => yearOf(p.date, p.year) >= CURRENT_YEAR).slice(0, 5);
 const meta = {
   title: 'Marathon & More Calculator: Pace, Splits & Strategy',
   ogTitle: 'Marathon & More Calculator - Pace, Splits & Race Strategy',
@@ -200,13 +202,13 @@ const meta = {
   <!-- ====== Blog ====== -->
   <section class="posts" id="blog">
     <h2>From the blog</h2>
-    {posts.slice(0, 5).map((p) => (
+    {currentPosts.map((p) => (
       <article>
         <h3><a href={p.url}>{p.title}</a></h3>
         <p>{p.date} - {p.blurb}</p>
       </article>
     ))}
-    <p class="allposts"><a href="/blog/">All posts &rarr;</a></p>
+    <p class="allposts"><a href="/blog/">All posts and the archive &rarr;</a></p>
   </section>
 
   <footer>
@@ -235,7 +237,7 @@ const meta = {
     <div class="footbase">
       Static files. No ads, no cookies, no accounts. Anonymous visit counts only
       (<a href="/privacy">privacy</a>).<br>
-      &copy; 2026 <a href="https://marathoncalculator.com">MarathonCalculator.com</a> ·
+      &copy; {CURRENT_YEAR} <a href="https://marathoncalculator.com">MarathonCalculator.com</a> ·
       free &amp; open source · built by a runner, for runners
     </div>
   </footer>
